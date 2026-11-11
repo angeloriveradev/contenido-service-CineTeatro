@@ -1,0 +1,89 @@
+package com.cine_teatro.contenidoservice.service.impl;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.cine_teatro.contenidoservice.dto.formato.FormatoRequestDTO;
+import com.cine_teatro.contenidoservice.dto.formato.FormatoResponseDTO;
+import com.cine_teatro.contenidoservice.model.Formato;
+import com.cine_teatro.contenidoservice.repository.FormatoRepository;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+@ExtendWith(MockitoExtension.class)
+class FormatoServiceImplTest {
+
+    @Mock
+    private FormatoRepository formatoRepository;
+
+    @InjectMocks
+    private FormatoServiceImpl formatoService;
+
+    @Test
+    void crearGuardaFormatoNuevo() {
+        when(formatoRepository.existsByTipoFormato("2D")).thenReturn(false);
+        when(formatoRepository.save(any(Formato.class))).thenAnswer(invocation -> {
+            Formato formato = invocation.getArgument(0);
+            formato.setIdFormato(1);
+            return formato;
+        });
+
+        FormatoResponseDTO response = formatoService.crear(new FormatoRequestDTO("2D"));
+
+        assertThat(response.idFormato()).isEqualTo(1);
+        assertThat(response.tipoFormato()).isEqualTo("2D");
+    }
+
+    @Test
+    void crearFallaSiElTipoYaExiste() {
+        when(formatoRepository.existsByTipoFormato("2D")).thenReturn(true);
+
+        assertThatThrownBy(() -> formatoService.crear(new FormatoRequestDTO("2D")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Ya existe un formato con ese tipo");
+        verify(formatoRepository, never()).save(any());
+    }
+
+    @Test
+    void actualizarRetornaVacioSiNoExiste() {
+        when(formatoRepository.findById(99)).thenReturn(Optional.empty());
+
+        assertThat(formatoService.actualizar(99, new FormatoRequestDTO("3D"))).isEmpty();
+    }
+
+    @Test
+    void actualizarFallaSiElTipoYaExiste() {
+        Formato existente = Formato.builder().idFormato(1).tipoFormato("2D").build();
+        when(formatoRepository.findById(1)).thenReturn(Optional.of(existente));
+        when(formatoRepository.existsByTipoFormatoAndIdFormatoNot("3D", 1)).thenReturn(true);
+
+        assertThatThrownBy(() -> formatoService.actualizar(1, new FormatoRequestDTO("3D")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Ya existe un formato con ese tipo");
+        verify(formatoRepository, never()).save(any());
+    }
+
+    @Test
+    void eliminarRetornaFalsoSiNoExiste() {
+        when(formatoRepository.existsById(99)).thenReturn(false);
+
+        assertThat(formatoService.eliminar(99)).isFalse();
+        verify(formatoRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void eliminarBorraFormatoExistente() {
+        when(formatoRepository.existsById(1)).thenReturn(true);
+
+        assertThat(formatoService.eliminar(1)).isTrue();
+        verify(formatoRepository).deleteById(1);
+    }
+}
