@@ -12,18 +12,18 @@
 - [x] Relaciones N:M de `Contenido` con `Genero`, `Director`, `Formato` y `Reparto`.
 - [x] Repositorios `JpaRepository` para todas las entidades.
 - [x] DTOs de request y response para `Contenido` y catálogos.
-- [x] DTOs y mapper para `Valoracion`.
+- [x] `valoracion` como atributo de `Contenido` (puntaje editorial, decimal 0-5 con 1 decimal). Se elimina la entidad `Valoracion` y su capa completa (el frontend solo muestra el puntaje del contenido).
 - [x] Reorganización de DTOs por entidad y mappers manuales.
 - [x] CRUD básico de `Contenido` en la capa service.
 - [x] `Contenido` sin borrado físico: activación/desactivación y creación visible (`activo = true`).
 - [x] Relaciones N:M obligatorias en `ContenidoRequestDTO`.
 - [x] CRUD básico de `Director` en la capa service.
-- [x] CRUD básico de `Genero`, `Formato`, `Reparto` y `Valoracion` en la capa service.
+- [x] CRUD básico de `Genero`, `Formato` y `Reparto` en la capa service.
 - [x] Manejador global de excepciones con `ProblemDetail`.
 - [x] Paquete Java renombrado a convención lowercase.
 - [x] Optimización N+1: `EntityGraph` en `findById` y `@BatchSize` en las relaciones de `Contenido`.
 - [x] Proyecto renombrado a `contenido-service` (carpeta, `artifactId`, `spring.application.name`, paquete `com.cine_teatro.contenidoservice`, clase principal y docs).
-- [x] `Valoracion` sin `comentario`: solo `puntuacion` (1-5). Los comentarios pasan a `comunidad-service` asociados a publicaciones.
+- [x] Los comentarios pasan a `comunidad-service` asociados a publicaciones.
 
 ## Opcionales (para completar)
 - [ ] Reforzar en backend la validación de `clasificacionEdad` a los valores `0, 7, 14, 18`.
@@ -34,4 +34,3 @@
 - [ ] Agregar métodos de búsqueda a los repositorios:
   - `ContenidoRepository`: `findByTituloContainingIgnoreCase`, `findByActivoTrue`, `findByTipoContenido`.
   - `GeneroRepository` / `DirectorRepository` / `FormatoRepository` / `RepartoRepository`: búsquedas por nombre.
-  - `ValoracionRepository`: buscar por contenido.

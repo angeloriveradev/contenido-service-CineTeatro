@@ -19,6 +19,7 @@ import com.cine_teatro.contenidoservice.repository.DirectorRepository;
 import com.cine_teatro.contenidoservice.repository.FormatoRepository;
 import com.cine_teatro.contenidoservice.repository.GeneroRepository;
 import com.cine_teatro.contenidoservice.repository.RepartoRepository;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -70,6 +71,8 @@ class ContenidoServiceImplTest {
         assertThat(response.idContenido()).isEqualTo(10);
         assertThat(response.titulo()).isEqualTo("Título");
         assertThat(response.activo()).isTrue();
+        assertThat(response.destacado()).isFalse();
+        assertThat(response.valoracion()).isEqualByComparingTo(BigDecimal.valueOf(4.5));
         assertThat(response.generos()).hasSize(1);
         assertThat(response.directores()).hasSize(1);
         assertThat(response.formatos()).hasSize(1);
@@ -79,7 +82,7 @@ class ContenidoServiceImplTest {
     @Test
     void crearFallaSiUnaRelacionNoExiste() {
         ContenidoRequestDTO request = new ContenidoRequestDTO(
-                "Título", "pelicula", (short) 120, (short) 14, "Sinopsis", "poster.jpg",
+                "Título", "pelicula", (short) 120, (short) 14, "Sinopsis", "poster.jpg", BigDecimal.valueOf(4.5),
                 Set.of(99), Set.of(2), Set.of(3), Set.of(4));
         when(generoRepository.findAllById(Set.of(99))).thenReturn(List.of());
 
@@ -92,7 +95,7 @@ class ContenidoServiceImplTest {
     @Test
     void crearFallaSiLaListaDeRelacionesEsNula() {
         ContenidoRequestDTO request = new ContenidoRequestDTO(
-                "Título", "pelicula", (short) 120, (short) 14, "Sinopsis", "poster.jpg",
+                "Título", "pelicula", (short) 120, (short) 14, "Sinopsis", "poster.jpg", BigDecimal.valueOf(4.5),
                 null, Set.of(2), Set.of(3), Set.of(4));
 
         assertThatThrownBy(() -> contenidoService.crear(request))
@@ -155,9 +158,50 @@ class ContenidoServiceImplTest {
         assertThat(response.activo()).isFalse();
     }
 
+    @Test
+    void listarDestacadosRetornaContenidoActivoYDestacado() {
+        Contenido destacado = Contenido.builder()
+                .idContenido(3)
+                .titulo("Destacado")
+                .tipoContenido("pelicula")
+                .clasificacionEdad((short) 14)
+                .sinopsis("Sinopsis")
+                .posterUrl("poster.jpg")
+                .activo(true)
+                .destacado(true)
+                .build();
+        when(contenidoRepository.findByActivoTrueAndDestacadoTrue()).thenReturn(List.of(destacado));
+
+        List<ContenidoResponseDTO> response = contenidoService.listarDestacados();
+
+        assertThat(response).hasSize(1);
+        assertThat(response.get(0).idContenido()).isEqualTo(3);
+        assertThat(response.get(0).destacado()).isTrue();
+    }
+
+    @Test
+    void cambiarDestacadoActualizaEstado() {
+        Contenido existente = Contenido.builder()
+                .idContenido(8)
+                .titulo("Título")
+                .tipoContenido("obra_teatro")
+                .clasificacionEdad((short) 7)
+                .sinopsis("Sinopsis")
+                .posterUrl("poster.jpg")
+                .activo(true)
+                .destacado(false)
+                .build();
+        when(contenidoRepository.findById(8)).thenReturn(Optional.of(existente));
+        when(contenidoRepository.save(existente)).thenReturn(existente);
+
+        ContenidoResponseDTO response = contenidoService.cambiarDestacado(8, true).orElseThrow();
+
+        assertThat(response.destacado()).isTrue();
+    }
+
     private ContenidoRequestDTO requestValido() {
         return new ContenidoRequestDTO(
-                "Título", "pelicula", (short) 120, (short) 14, "Sinopsis", "poster.jpg",
+                "Título", "pelicula", (short) 120, (short) 14, "Sinopsis", "poster.jpg", BigDecimal.valueOf(4.5),
                 Set.of(1), Set.of(2), Set.of(3), Set.of(4));
     }
 }

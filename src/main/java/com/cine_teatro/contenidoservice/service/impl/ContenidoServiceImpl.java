@@ -84,6 +84,24 @@ public class ContenidoServiceImpl implements ContenidoService {
                 });
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContenidoResponseDTO> listarDestacados() {
+        return contenidoRepository.findByActivoTrueAndDestacadoTrue().stream()
+                .map(ContenidoMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public Optional<ContenidoResponseDTO> cambiarDestacado(Integer id, boolean destacado) {
+        return contenidoRepository.findById(id)
+                .map(contenido -> {
+                    contenido.setDestacado(destacado);
+                    return ContenidoMapper.toResponse(contenidoRepository.save(contenido));
+                });
+    }
+
     private void asignarRelaciones(Contenido contenido, ContenidoRequestDTO request) {
         contenido.setGeneros(resolver(generoRepository, request.generoIds(), "géneros"));
         contenido.setDirectores(resolver(directorRepository, request.directorIds(), "directores"));

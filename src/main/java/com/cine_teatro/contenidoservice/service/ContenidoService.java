@@ -16,4 +16,8 @@ public interface ContenidoService {
     Optional<ContenidoResponseDTO> actualizar(Integer id, ContenidoRequestDTO request);
 
     Optional<ContenidoResponseDTO> cambiarActivo(Integer id, boolean activo);
+
+    List<ContenidoResponseDTO> listarDestacados();
+
+    Optional<ContenidoResponseDTO> cambiarDestacado(Integer id, boolean destacado);
 }

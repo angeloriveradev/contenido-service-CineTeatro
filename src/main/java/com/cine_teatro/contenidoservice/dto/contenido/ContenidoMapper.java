@@ -22,6 +22,8 @@ public final class ContenidoMapper {
                 contenido.getSinopsis(),
                 contenido.getPosterUrl(),
                 contenido.getActivo(),
+                contenido.getDestacado(),
+                contenido.getValoracion(),
                 contenido.getGeneros().stream()
                         .map(GeneroMapper::toResponse)
                         .collect(Collectors.toSet()),
@@ -44,6 +46,7 @@ public final class ContenidoMapper {
                 .clasificacionEdad(request.clasificacionEdad())
                 .sinopsis(request.sinopsis())
                 .posterUrl(request.posterUrl())
+                .valoracion(request.valoracion())
                 .build();
     }
 
@@ -54,5 +57,6 @@ public final class ContenidoMapper {
         contenido.setClasificacionEdad(request.clasificacionEdad());
         contenido.setSinopsis(request.sinopsis());
         contenido.setPosterUrl(request.posterUrl());
+        contenido.setValoracion(request.valoracion());
     }
 }

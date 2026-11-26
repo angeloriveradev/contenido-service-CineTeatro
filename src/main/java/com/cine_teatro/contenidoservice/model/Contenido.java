@@ -9,6 +9,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 import lombok.AllArgsConstructor;
@@ -56,6 +57,13 @@ public class Contenido {
     @Builder.Default
     @Column(name = "activo", nullable = false)
     private Boolean activo = false;
+
+    @Builder.Default
+    @Column(name = "destacado", nullable = false)
+    private Boolean destacado = false;
+
+    @Column(name = "valoracion", precision = 2, scale = 1)
+    private BigDecimal valoracion;
 
     @Builder.Default
     @BatchSize(size = 50)

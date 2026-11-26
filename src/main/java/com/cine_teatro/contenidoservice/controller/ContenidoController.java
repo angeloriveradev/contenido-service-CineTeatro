@@ -32,6 +32,11 @@ public class ContenidoController {
         return contenidoService.listar();
     }
 
+    @GetMapping("/destacados")
+    public List<ContenidoResponseDTO> listarDestacados() {
+        return contenidoService.listarDestacados();
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ContenidoResponseDTO> obtenerPorId(@PathVariable Integer id) {
         return ResponseEntity.of(contenidoService.obtenerPorId(id));
@@ -54,5 +59,12 @@ public class ContenidoController {
             @PathVariable Integer id,
             @RequestParam boolean activo) {
         return ResponseEntity.of(contenidoService.cambiarActivo(id, activo));
+    }
+
+    @PatchMapping("/{id}/destacado")
+    public ResponseEntity<ContenidoResponseDTO> cambiarDestacado(
+            @PathVariable Integer id,
+            @RequestParam boolean destacado) {
+        return ResponseEntity.of(contenidoService.cambiarDestacado(id, destacado));
     }
 }
