@@ -11,6 +11,7 @@ import com.cine_teatro.contenidoservice.dto.genero.GeneroRequestDTO;
 import com.cine_teatro.contenidoservice.dto.genero.GeneroResponseDTO;
 import com.cine_teatro.contenidoservice.model.Genero;
 import com.cine_teatro.contenidoservice.repository.GeneroRepository;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,6 +27,36 @@ class GeneroServiceImplTest {
 
     @InjectMocks
     private GeneroServiceImpl generoService;
+
+    @Test
+    void listarRetornaTodosLosGeneros() {
+        when(generoRepository.findAll()).thenReturn(List.of(
+                Genero.builder().idGenero(1).nombre("Drama").build(),
+                Genero.builder().idGenero(2).nombre("Comedia").build()));
+
+        List<GeneroResponseDTO> response = generoService.listar();
+
+        assertThat(response).hasSize(2);
+        assertThat(response.get(0).nombre()).isEqualTo("Drama");
+    }
+
+    @Test
+    void obtenerPorIdRetornaGeneroCuandoExiste() {
+        when(generoRepository.findById(1))
+                .thenReturn(Optional.of(Genero.builder().idGenero(1).nombre("Drama").build()));
+
+        Optional<GeneroResponseDTO> response = generoService.obtenerPorId(1);
+
+        assertThat(response).isPresent();
+        assertThat(response.get().nombre()).isEqualTo("Drama");
+    }
+
+    @Test
+    void obtenerPorIdRetornaVacioCuandoNoExiste() {
+        when(generoRepository.findById(999)).thenReturn(Optional.empty());
+
+        assertThat(generoService.obtenerPorId(999)).isEmpty();
+    }
 
     @Test
     void crearGuardaGeneroNuevo() {
@@ -70,6 +101,22 @@ class GeneroServiceImplTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Ya existe un género con ese nombre");
         verify(generoRepository, never()).save(any());
+    }
+
+    @Test
+    void actualizarModificaGeneroExistente() {
+        Genero existente = Genero.builder().idGenero(1).nombre("Drama").build();
+        when(generoRepository.findById(1)).thenReturn(Optional.of(existente));
+        when(generoRepository.existsByNombreAndIdGeneroNot("Comedia", 1)).thenReturn(false);
+        when(generoRepository.save(existente)).thenReturn(existente);
+
+        GeneroResponseDTO response = generoService
+                .actualizar(1, new GeneroRequestDTO("Comedia"))
+                .orElseThrow();
+
+        // El género se actualiza con el nuevo nombre y se devuelve mapeado
+        assertThat(response.idGenero()).isEqualTo(1);
+        assertThat(response.nombre()).isEqualTo("Comedia");
     }
 
     @Test

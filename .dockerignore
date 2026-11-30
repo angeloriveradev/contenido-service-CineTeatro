@@ -1,0 +1,8 @@
+# Excluido del contexto de construcción de Docker
+target/
+.git
+*.md
+
+# Los secretos NUNCA entran en la imagen: se pasan en tiempo de ejecución
+.env
+.env.*

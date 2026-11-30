@@ -11,6 +11,7 @@ import com.cine_teatro.contenidoservice.dto.director.DirectorRequestDTO;
 import com.cine_teatro.contenidoservice.dto.director.DirectorResponseDTO;
 import com.cine_teatro.contenidoservice.model.Director;
 import com.cine_teatro.contenidoservice.repository.DirectorRepository;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,6 +27,37 @@ class DirectorServiceImplTest {
 
     @InjectMocks
     private DirectorServiceImpl directorService;
+
+    @Test
+    void listarRetornaTodosLosDirectores() {
+        when(directorRepository.findAll()).thenReturn(List.of(
+                Director.builder().idDirector(1).nombre("director test").build(),
+                Director.builder().idDirector(2).nombre("otro director").build()));
+
+        List<DirectorResponseDTO> response = directorService.listar();
+
+        assertThat(response).hasSize(2);
+        assertThat(response.get(0).idDirector()).isEqualTo(1);
+        assertThat(response.get(0).nombre()).isEqualTo("director test");
+    }
+
+    @Test
+    void obtenerPorIdRetornaDirectorCuandoExiste() {
+        when(directorRepository.findById(1))
+                .thenReturn(Optional.of(Director.builder().idDirector(1).nombre("director test").build()));
+
+        Optional<DirectorResponseDTO> response = directorService.obtenerPorId(1);
+
+        assertThat(response).isPresent();
+        assertThat(response.get().nombre()).isEqualTo("director test");
+    }
+
+    @Test
+    void obtenerPorIdRetornaVacioCuandoNoExiste() {
+        when(directorRepository.findById(999)).thenReturn(Optional.empty());
+
+        assertThat(directorService.obtenerPorId(999)).isEmpty();
+    }
 
     @Test
     void crearGuardaDirectorNuevo() {
@@ -69,6 +101,22 @@ class DirectorServiceImplTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Ya existe un director con ese nombre");
         verify(directorRepository, never()).save(any());
+    }
+
+    @Test
+    void actualizarModificaDirectorExistente() {
+        Director existente = Director.builder().idDirector(1).nombre("director test").build();
+        when(directorRepository.findById(1)).thenReturn(Optional.of(existente));
+        when(directorRepository.existsByNombreAndIdDirectorNot("otro director", 1)).thenReturn(false);
+        when(directorRepository.save(existente)).thenReturn(existente);
+
+        DirectorResponseDTO response = directorService
+                .actualizar(1, new DirectorRequestDTO("otro director"))
+                .orElseThrow();
+
+        // El director se actualiza con el nuevo nombre y se devuelve mapeado
+        assertThat(response.idDirector()).isEqualTo(1);
+        assertThat(response.nombre()).isEqualTo("otro director");
     }
 
     @Test

@@ -11,6 +11,7 @@ import com.cine_teatro.contenidoservice.dto.reparto.RepartoRequestDTO;
 import com.cine_teatro.contenidoservice.dto.reparto.RepartoResponseDTO;
 import com.cine_teatro.contenidoservice.model.Reparto;
 import com.cine_teatro.contenidoservice.repository.RepartoRepository;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,6 +27,36 @@ class RepartoServiceImplTest {
 
     @InjectMocks
     private RepartoServiceImpl repartoService;
+
+    @Test
+    void listarRetornaTodoElReparto() {
+        when(repartoRepository.findAll()).thenReturn(List.of(
+                Reparto.builder().idActor(1).nombreActor("actor test").build(),
+                Reparto.builder().idActor(2).nombreActor("otro actor").build()));
+
+        List<RepartoResponseDTO> response = repartoService.listar();
+
+        assertThat(response).hasSize(2);
+        assertThat(response.get(0).nombreActor()).isEqualTo("actor test");
+    }
+
+    @Test
+    void obtenerPorIdRetornaActorCuandoExiste() {
+        when(repartoRepository.findById(1))
+                .thenReturn(Optional.of(Reparto.builder().idActor(1).nombreActor("actor test").build()));
+
+        Optional<RepartoResponseDTO> response = repartoService.obtenerPorId(1);
+
+        assertThat(response).isPresent();
+        assertThat(response.get().nombreActor()).isEqualTo("actor test");
+    }
+
+    @Test
+    void obtenerPorIdRetornaVacioCuandoNoExiste() {
+        when(repartoRepository.findById(999)).thenReturn(Optional.empty());
+
+        assertThat(repartoService.obtenerPorId(999)).isEmpty();
+    }
 
     @Test
     void crearGuardaActorNuevo() {
@@ -69,6 +100,22 @@ class RepartoServiceImplTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Ya existe un actor con ese nombre");
         verify(repartoRepository, never()).save(any());
+    }
+
+    @Test
+    void actualizarModificaActorExistente() {
+        Reparto existente = Reparto.builder().idActor(1).nombreActor("actor test").build();
+        when(repartoRepository.findById(1)).thenReturn(Optional.of(existente));
+        when(repartoRepository.existsByNombreActorAndIdActorNot("otro actor", 1)).thenReturn(false);
+        when(repartoRepository.save(existente)).thenReturn(existente);
+
+        RepartoResponseDTO response = repartoService
+                .actualizar(1, new RepartoRequestDTO("otro actor"))
+                .orElseThrow();
+
+        // El actor se actualiza con el nuevo nombre y se devuelve mapeado
+        assertThat(response.idActor()).isEqualTo(1);
+        assertThat(response.nombreActor()).isEqualTo("otro actor");
     }
 
     @Test

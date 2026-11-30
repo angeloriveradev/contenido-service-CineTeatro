@@ -51,6 +51,40 @@ class ContenidoServiceImplTest {
     private ContenidoServiceImpl contenidoService;
 
     @Test
+    void listarRetornaTodosLosContenidos() {
+        when(contenidoRepository.findAll()).thenReturn(List.of(
+                Contenido.builder().idContenido(1).titulo("titulo test").tipoContenido("pelicula")
+                        .clasificacionEdad((short) 7).sinopsis("Sinopsis").posterUrl("poster.jpg").build(),
+                Contenido.builder().idContenido(2).titulo("otro titulo").tipoContenido("obra_teatro")
+                        .clasificacionEdad((short) 0).sinopsis("Sinopsis").posterUrl("poster.jpg").build()));
+
+        List<ContenidoResponseDTO> response = contenidoService.listar();
+
+        assertThat(response).hasSize(2);
+        assertThat(response.get(0).idContenido()).isEqualTo(1);
+        assertThat(response.get(0).titulo()).isEqualTo("titulo test");
+    }
+
+    @Test
+    void obtenerPorIdRetornaContenidoCuandoExiste() {
+        when(contenidoRepository.findById(1)).thenReturn(Optional.of(
+                Contenido.builder().idContenido(1).titulo("titulo test").tipoContenido("pelicula")
+                        .clasificacionEdad((short) 7).sinopsis("Sinopsis").posterUrl("poster.jpg").build()));
+
+        Optional<ContenidoResponseDTO> response = contenidoService.obtenerPorId(1);
+
+        assertThat(response).isPresent();
+        assertThat(response.get().titulo()).isEqualTo("titulo test");
+    }
+
+    @Test
+    void obtenerPorIdRetornaVacioCuandoNoExiste() {
+        when(contenidoRepository.findById(999)).thenReturn(Optional.empty());
+
+        assertThat(contenidoService.obtenerPorId(999)).isEmpty();
+    }
+
+    @Test
     void crearAsignaRelacionesYActivo() {
         when(generoRepository.findAllById(Set.of(1))).thenReturn(List.of(
                 Genero.builder().idGenero(1).nombre("Drama").build()));
@@ -102,6 +136,27 @@ class ContenidoServiceImplTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("La lista de géneros es obligatoria");
         verify(contenidoRepository, never()).save(any());
+    }
+
+    @Test
+    void crearConRelacionesVaciasDevuelveListasVacias() {
+        when(contenidoRepository.save(any(Contenido.class))).thenAnswer(invocation -> {
+            Contenido contenido = invocation.getArgument(0);
+            contenido.setIdContenido(11);
+            return contenido;
+        });
+
+        ContenidoRequestDTO request = new ContenidoRequestDTO(
+                "titulo test", "pelicula", (short) 120, (short) 14, "Sinopsis", "poster.jpg",
+                BigDecimal.valueOf(4.5), Set.of(), Set.of(), Set.of(), Set.of());
+
+        ContenidoResponseDTO response = contenidoService.crear(request);
+
+        // Con listas vacías no se consultan los catálogos y las relaciones quedan vacías
+        assertThat(response.generos()).isEmpty();
+        assertThat(response.directores()).isEmpty();
+        assertThat(response.formatos()).isEmpty();
+        assertThat(response.repartos()).isEmpty();
     }
 
     @Test
