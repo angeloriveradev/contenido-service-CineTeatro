@@ -1,5 +1,7 @@
 package com.cine_teatro.contenidoservice.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.cine_teatro.contenidoservice.dto.contenido.ContenidoRequestDTO;
 import com.cine_teatro.contenidoservice.dto.contenido.ContenidoResponseDTO;
 import com.cine_teatro.contenidoservice.service.ContenidoService;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Contenido", description = "Catálogo, CRUD y destacados del carrusel")
 @RestController
 @RequestMapping("/api/v1/contenidos")
 public class ContenidoController {
@@ -28,26 +31,31 @@ public class ContenidoController {
     }
 
     @GetMapping
+    @Operation(summary = "Lista el catálogo completo de contenidos (incluye inactivos)")
     public List<ContenidoResponseDTO> listar() {
         return contenidoService.listar();
     }
 
     @GetMapping("/destacados")
+    @Operation(summary = "Contenido activo y destacado para el carrusel de inicio")
     public List<ContenidoResponseDTO> listarDestacados() {
         return contenidoService.listarDestacados();
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Busca un contenido por id (404 si no existe)")
     public ResponseEntity<ContenidoResponseDTO> obtenerPorId(@PathVariable Integer id) {
         return ResponseEntity.of(contenidoService.obtenerPorId(id));
     }
 
     @PostMapping
+    @Operation(summary = "Crea una película u obra (queda activa)")
     public ResponseEntity<ContenidoResponseDTO> crear(@Valid @RequestBody ContenidoRequestDTO request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(contenidoService.crear(request));
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Actualiza un contenido existente por id")
     public ResponseEntity<ContenidoResponseDTO> actualizar(
             @PathVariable Integer id,
             @Valid @RequestBody ContenidoRequestDTO request) {
@@ -55,6 +63,7 @@ public class ContenidoController {
     }
 
     @PatchMapping("/{id}/activo")
+    @Operation(summary = "Activa o desactiva un contenido (borrado lógico)")
     public ResponseEntity<ContenidoResponseDTO> cambiarActivo(
             @PathVariable Integer id,
             @RequestParam boolean activo) {
@@ -62,6 +71,7 @@ public class ContenidoController {
     }
 
     @PatchMapping("/{id}/destacado")
+    @Operation(summary = "Marca o quita el destacado del carrusel")
     public ResponseEntity<ContenidoResponseDTO> cambiarDestacado(
             @PathVariable Integer id,
             @RequestParam boolean destacado) {
